@@ -1,0 +1,4 @@
+let engine;
+const model='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+export async function loadAI(onProgress){if(engine)return model;if(!navigator.gpu)throw Error('WebGPU unavailable');const webllm=await import('https://esm.run/@mlc-ai/web-llm');engine=await webllm.CreateMLCEngine(model,{initProgressCallback:onProgress});return model;}
+export async function enhance(draft,onUpdate){if(!engine)throw Error('Initialize AI first');const chunks=await engine.chat.completions.create({messages:[{role:'system',content:'Improve the supplied prompt, not answer it. Keep its exact section headings and all user requirements. Add specific actionable instructions. Do not invent facts. Return only the full improved prompt.'},{role:'user',content:draft}],temperature:0.2,max_tokens:300,stream:true});let result='';for await(const chunk of chunks){result+=chunk.choices[0]?.delta?.content||'';onUpdate(result);}return result;}
